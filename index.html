@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>살만해?</title>
+<style>
+:root{
+  --bg:#f3f5f8;
+  --sheet:#ffffff;
+  --sheet-2:#f7f8fa;
+  --ink:#121926;
+  --ink-2:#5a6474;
+  --ink-3:#8a94a3;
+  --line:#e3e7ee;
+  --accent:#2563eb;
+  --accent-ink:#ffffff;
+  --accent-soft:#eaf1ff;
+  --ok:#0d7a4f; --ok-bg:#e6f6ee; --ok-line:#bfe6d2;
+  --warn:#b45309; --warn-bg:#fff3e0; --warn-line:#f6d7ae;
+  --mute:#5b6472; --mute-bg:#eef0f3; --mute-line:#d9dee5;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 8px 20px -12px rgba(16,24,40,.22);
+  --bar:rgba(255,255,255,.92);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1218;
+    --sheet:#181c24;
+    --sheet-2:#1f242e;
+    --ink:#eef1f6;
+    --ink-2:#a3adbb;
+    --ink-3:#7c8695;
+    --line:#2a303b;
+    --accent:#7aa7ff;
+    --accent-ink:#0f1218;
+    --accent-soft:#1c2a48;
+    --ok:#5fd3a0; --ok-bg:#12301f; --ok-line:#1f5a41;
+    --warn:#ffb46b; --warn-bg:#3a2612; --warn-line:#5e3f1e;
+    --mute:#a3adbb; --mute-bg:#262c36; --mute-line:#3a424f;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 24px -14px #000;
+    --bar:rgba(15,18,24,.92);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
+  font-size:16px;line-height:1.5;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;position:relative;min-height:100vh}
+
+/* ── 헤더 ── */
+.top{padding:calc(14px + env(safe-area-inset-top)) 16px 4px}
+.brand-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.logo{margin:0;font-family:'Jua',Pretendard,sans-serif;font-weight:400;font-size:27px;line-height:1.2;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.badge-v1{font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid transparent;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.disclosure{margin:5px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.45}
+
+/* ── 검색 ── */
+.search-card{margin:8px 16px 0;padding:12px;background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.search-form{display:flex;gap:8px}
+.search-form input{
+  flex:1;min-width:0;height:48px;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--sheet-2);padding:0 14px;font:inherit;font-size:15px;color:var(--ink);
+}
+.search-form input::placeholder{color:var(--ink-3)}
+.search-form input:focus{outline:none;border-color:var(--accent);background:var(--sheet)}
+.search-form button{
+  flex:none;height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+  font-weight:700;font-size:15px;cursor:pointer;
+}
+.search-form button:active{transform:translateY(1px)}
+.hint{margin:8px 2px 0;font-size:12px;color:var(--ink-3);line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{
+  min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--sheet-2);
+  color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.chip:active{transform:translateY(1px)}
+.chip.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip.demo{border-style:dashed}
+.demo-tag{font-size:10.5px;font-weight:800;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:6px;padding:1px 5px;white-space:nowrap}
+.demo-tag.big{display:inline-block;margin-top:8px;font-size:11.5px;padding:2px 7px}
+
+/* ── 결과 영역 ── */
+.result{padding:14px 16px 8px}
+.ctxbar{
+  display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13px;
+}
+.ctx-kind{flex:none;font-size:11px;font-weight:750;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 6px}
+.ctx-text{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx-x{flex:none;min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer}
+.recent{padding:2px 2px 0}
+.recent-k{margin:0;font-size:11.5px;font-weight:750;color:var(--accent);letter-spacing:.02em}
+.recent-t{margin:2px 0 0;font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.35}
+.recent-s{margin:2px 0 0;font-size:12px;color:var(--ink-2);line-height:1.5}
+.sec-head{display:flex;align-items:center;gap:8px;margin:14px 2px 0}
+.sec-title{margin:0;font-family:'Jua',Pretendard,sans-serif;font-weight:400;font-size:23px;line-height:1.25;letter-spacing:-.01em}
+.sec-sub{margin:2px 2px 0;font-size:12px;color:var(--ink-2);line-height:1.5}
+.notice-card{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--sheet);border:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+.notice-card b{color:var(--ink)}
+.notice-card p{margin:0}
+.notice-card.demo{border-style:dashed;border-color:var(--warn-line);background:var(--warn-bg)}
+.notice-card.demo p{color:var(--ink);margin-top:6px}
+.badge{
+  display:inline-flex;align-items:center;font-size:12px;font-weight:750;padding:4px 9px;border-radius:999px;
+  border:1px solid;white-space:nowrap;
+}
+.badge.official{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.badge.parallel{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.badge.insufficient{color:var(--mute);background:var(--mute-bg);border-color:var(--mute-line)}
+.badge.sm{font-size:11px;padding:2px 7px}
+.sum-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sum-chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--sheet-2);color:var(--ink-2)}
+.sum-chip.official{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.sum-chip.parallel{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.sum-chip.insufficient{color:var(--mute);background:var(--mute-bg);border-color:var(--mute-line)}
+
+/* ── 베스트 카드 ── */
+.vcard{margin-top:12px;background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.vcard.demo{border-style:dashed;border-color:var(--warn-line)}
+.vcard-top{padding:14px 14px 12px}
+.rank-row{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.rank{font-family:'Barlow Condensed',Pretendard,sans-serif;font-weight:700;font-size:14px;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:2px 9px;border-radius:8px}
+.conclusion{margin:10px 0 0;font-size:16px;font-weight:750;line-height:1.42;letter-spacing:-.01em;word-break:keep-all}
+.vtitle{margin:8px 0 0;font-size:14px;font-weight:650;line-height:1.4;word-break:keep-all}
+.vmeta{margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+.price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:10px}
+.vprice{font-family:'Barlow Condensed',Pretendard,sans-serif;font-weight:700;font-size:31px;line-height:1;letter-spacing:.01em}
+.psub{font-size:12.5px;color:var(--ink-2)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{font-size:12px;font-weight:650;color:var(--ink-2);background:var(--sheet-2);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.pill.hi{color:var(--accent);background:var(--accent-soft);border-color:transparent;font-weight:750}
+.btn-link-view{
+  width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+  font-weight:750;font-size:15px;cursor:pointer;
+}
+.btn-link-view:active{transform:translateY(1px)}
+.linkbox{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--sheet-2);border:1px dashed var(--line)}
+.link-note{margin:0 0 8px;font-size:12px;color:var(--ink-2);line-height:1.5}
+.btn-go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--sheet);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;text-align:center;padding:0 10px}
+.btn-go:active{transform:translateY(1px)}
+.link-sub{margin:7px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.45}
+.acc-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;border:0;border-top:1px solid var(--line);
+  background:var(--sheet-2);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;
+}
+.chev{display:inline-block;font-size:10px;transition:transform .22s ease;color:var(--ink-2)}
+.acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+.acc.is-open{grid-template-rows:1fr}
+.acc-inner{overflow:hidden}
+.acc-body{padding:2px 14px 14px;border-top:1px dashed var(--line)}
+.dsec{margin-top:14px}
+.dsec h4{margin:0 0 7px;font-size:13px;font-weight:750;color:var(--ink);display:flex;align-items:center;gap:6px;line-height:1.4}
+.dsec h4 .num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:800}
+.dl{display:grid;gap:6px;margin:0}
+.dl > div{display:grid;grid-template-columns:98px 1fr;gap:8px;font-size:13px;line-height:1.55}
+.dl dt{color:var(--ink-2);font-size:12px;padding-top:1px}
+.dl dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.lvl{display:inline-block;font-size:11px;font-weight:750;padding:2px 7px;border-radius:6px;border:1px solid;margin-right:5px;vertical-align:1px}
+.lvl.public{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.lvl.order{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-line)}
+.lvl.unknown{color:var(--mute);background:var(--mute-bg);border-color:var(--mute-line)}
+.lvl-legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:11px;color:var(--ink-3)}
+.evrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 5px}
+.evchip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px;border:1px solid var(--line);color:var(--ink-3);background:var(--sheet);opacity:.55}
+.evchip.on{opacity:1}
+.evchip.on.notice{color:var(--ok);border-color:var(--ok-line);background:var(--ok-bg)}
+.evchip.on.seller{color:var(--accent);border-color:transparent;background:var(--accent-soft)}
+.evchip.on.unverified{color:var(--mute);border-color:var(--mute-line);background:var(--mute-bg)}
+.dnote{margin:0;font-size:12px;color:var(--ink-2);line-height:1.55}
+.v2row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line);color:var(--ink-2)}
+.v2row:last-child{border-bottom:0}
+.soon{flex:none;font-size:10.5px;font-weight:750;color:var(--ink-3);background:var(--sheet-2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.inquiry{margin-top:2px;padding:10px 12px;border-radius:12px;background:var(--sheet-2);border:1px solid var(--line)}
+.inquiry pre{margin:0;white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.6;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.btn-copy{
+  width:100%;min-height:46px;margin-top:9px;border:1.5px solid var(--accent);border-radius:10px;background:var(--sheet);color:var(--accent);
+  font-weight:700;font-size:14px;cursor:pointer;
+}
+.btn-copy:active{transform:translateY(1px)}
+.more-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;margin-top:14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--sheet);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;box-shadow:var(--shadow);
+}
+.more-btn:active{transform:translateY(1px)}
+.more-note{margin:10px 2px 0;font-size:11.5px;color:var(--ink-3);line-height:1.55}
+
+/* ── 전체 비교표 ── */
+.table-head{padding:10px 16px 0}
+.table-head h2{margin:0;font-family:'Jua',Pretendard,sans-serif;font-weight:400;font-size:23px;line-height:1.25}
+.table-head .sub{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 0}
+.tally-box{border:1px solid var(--line);border-radius:10px;background:var(--sheet);padding:7px 4px;text-align:center}
+.tally-n{display:block;font-family:'Barlow Condensed',Pretendard,sans-serif;font-weight:700;font-size:23px;line-height:1.1}
+.tally-l{display:block;font-size:10.5px;color:var(--ink-2);margin-top:1px;white-space:nowrap}
+.tally-box.official .tally-n{color:var(--ok)}
+.tally-box.parallel .tally-n{color:var(--warn)}
+.tally-box.insufficient .tally-n{color:var(--mute)}
+.actions{display:flex;gap:8px;margin:12px 0 2px;flex-wrap:wrap}
+.act{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+  background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:8px 13px;cursor:pointer;
+}
+.act:active{transform:translateY(1px)}
+.act svg{flex:none;opacity:.8}
+.act-csv{border-color:var(--accent);color:var(--accent)}
+.act-copy{flex:1 1 130px;justify-content:center}
+.filters{
+  position:sticky;top:0;z-index:6;margin-top:12px;
+  background:var(--bar);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.filters-in{display:flex;gap:7px;overflow-x:auto;padding:9px 16px;scrollbar-width:none}
+.filters-in::-webkit-scrollbar{display:none}
+.fchip{
+  flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;
+  font-size:13px;font-weight:600;color:var(--ink-2);
+  background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;white-space:nowrap;
+}
+.fchip b{font-family:'Barlow Condensed',Pretendard,sans-serif;font-weight:700;font-size:13px;opacity:.75}
+.fchip.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fchip-add{flex:none;margin-left:auto;border-style:dashed;color:var(--accent);border-color:var(--accent)}
+.list{display:grid;grid-template-columns:1fr;gap:10px;padding:12px 16px 6px}
+.item{background:var(--sheet);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.item[data-status="official"]{border-left:3px solid var(--ok)}
+.item[data-status="parallel"]{border-left:3px solid var(--warn)}
+.item[data-status="insufficient"]{border-left:3px solid var(--mute)}
+.head{
+  display:grid;grid-template-columns:1fr auto;grid-template-areas:"mall badge" "name name" "price badge2" "unit unit";
+  gap:3px 8px;align-items:center;width:100%;padding:12px 14px;text-align:left;background:none;border:0;cursor:pointer;
+}
+.head:active{background:var(--sheet-2)}
+.head .mall{grid-area:mall;font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.head .badge{grid-area:badge;justify-self:end}
+.head .name{grid-area:name;font-size:15px;font-weight:650;line-height:1.35;letter-spacing:-.01em;margin-top:2px;word-break:keep-all}
+.head .price{grid-area:price;margin-top:3px;font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:23px;font-weight:700;line-height:1.1;letter-spacing:.01em}
+.head .unit{grid-area:unit;font-size:12px;color:var(--ink-2)}
+.head .ship{grid-area:badge2;justify-self:end;font-size:11.5px;color:var(--ink-2);text-align:right}
+.body{padding:0 14px 14px;border-top:1px dashed var(--line)}
+.spec{margin:12px 0 0;display:grid;gap:7px}
+.spec > div{display:grid;grid-template-columns:96px 1fr;gap:8px;font-size:13px;line-height:1.5}
+.spec dt{color:var(--ink-2);font-size:12px;padding-top:1px}
+.spec dd{margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.note{margin:11px 0 0;padding:9px 11px;border-radius:9px;background:var(--accent-soft);font-size:12.5px;line-height:1.55}
+.note span{display:block;font-size:10.5px;letter-spacing:.04em;color:var(--ink-2);margin-bottom:2px}
+.row-status{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row-label{flex:none;font-size:12px;color:var(--ink-2)}
+.stat-btns{display:flex;gap:6px;flex-wrap:wrap}
+.sbtn{font-size:12px;font-weight:650;min-height:44px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink-2);cursor:pointer}
+.sbtn.on[data-value="official"]{background:var(--ok);border-color:var(--ok);color:var(--sheet)}
+.sbtn.on[data-value="parallel"]{background:var(--warn);border-color:var(--warn);color:var(--sheet)}
+.sbtn.on[data-value="insufficient"]{background:var(--mute);border-color:var(--mute);color:var(--sheet)}
+.memo-wrap{display:block;margin-top:12px}
+textarea.memo{
+  display:block;width:100%;margin-top:6px;min-height:54px;resize:vertical;font:inherit;font-size:13.5px;line-height:1.5;color:var(--ink);
+  background:var(--sheet-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+}
+.body-foot{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.open{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.open.off{color:var(--ink-3);font-weight:400;text-decoration:none}
+.del{margin-left:auto;min-height:44px;font-size:12.5px;color:#b2352b;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.del.armed{border-color:#b2352b;background:rgba(178,53,43,.1)}
+.empty{padding:24px 4px;text-align:center;color:var(--ink-2);font-size:14px}
+.md-hint{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.mdpre{
+  margin:0 0 12px;max-height:46vh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet-2);color:var(--ink);
+  font-family:'JetBrains Mono','Droid Sans Mono',ui-monospace,monospace;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+  -webkit-user-select:text;user-select:text;
+}
+.copy-area{
+  width:100%;min-height:120px;margin:0 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet-2);color:var(--ink);
+  font:inherit;font-size:13.5px;line-height:1.6;resize:vertical;
+}
+
+/* ── 하단 탭 ── */
+.tabbar{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bar);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.tab{
+  min-height:52px;border:0;border-radius:12px;background:none;color:var(--ink-2);font-weight:650;font-size:12.5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;line-height:1.25;
+}
+.tab svg{display:block}
+.tab[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+
+/* ── 시트 · 토스트 ── */
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,15,20,.45)}
+.sheet-card{
+  width:100%;max-width:480px;max-height:88vh;overflow:auto;background:var(--sheet);border-radius:18px 18px 0 0;
+  padding:16px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:rise .22s ease-out;
+}
+@keyframes rise{from{transform:translateY(16px);opacity:.5}to{transform:none;opacity:1}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet-head h2{margin:0;font-family:'Jua',Pretendard,sans-serif;font-weight:400;font-size:20px}
+.xbtn{min-height:44px;font-size:13.5px;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.form{display:grid;gap:10px}
+.field{display:grid;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.field input,.field select,.field textarea{
+  width:100%;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--sheet-2);border:1px solid var(--line);border-radius:9px;padding:10px 11px;
+}
+.field textarea{resize:vertical;min-height:52px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-foot{display:flex;gap:8px;margin-top:6px}
+.btn-primary{flex:1;min-height:48px;font-size:15px;font-weight:700;color:var(--accent-ink);background:var(--accent);border:0;border-radius:11px;padding:12px;cursor:pointer}
+.btn-ghost{min-height:48px;font-size:15px;font-weight:600;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:11px;padding:12px 16px;cursor:pointer}
+.toast{
+  position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,14px);max-width:calc(100% - 32px);
+  background:var(--ink);color:var(--bg);font-size:13.5px;font-weight:600;text-align:center;padding:10px 16px;border-radius:99px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand-row">
+      <h1 class="logo"><span aria-hidden="true">🤔</span> 살만해?</h1>
+      <span class="badge-v1">한국 기준 v1 · 글로벌 제품</span>
+    </div>
+    <p class="disclosure">제휴 링크를 통해 일정 수수료를 받을 수 있습니다</p>
+  </header>
+
+  <!-- ══ 탭 1 · 검색·베스트 ══ -->
+  <main id="viewHome">
+    <section class="search-card" aria-label="검색">
+      <form class="search-form" id="searchForm" role="search">
+        <input id="q" name="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="증상이나 제품명을 입력해 보세요" aria-label="증상이나 제품명">
+        <button type="submit">검색</button>
+      </form>
+      <p class="hint">예: 아토피 보습제, 바이오더마 아토덤, 나이아신아마이드</p>
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-query="atopy">건조·가려운 아토피 보습제</button>
+        <button class="chip" type="button" data-query="atoderm">바이오더마 아토덤 인텐시브 밤</button>
+        <button class="chip demo" type="button" data-query="demo">미백·모공 기능성 세럼 <span class="demo-tag">데모</span></button>
+      </div>
+    </section>
+    <section class="result" id="result" aria-live="polite"></section>
+  </main>
+
+  <!-- ══ 탭 2 · 전체 비교표 ══ -->
+  <main id="viewTable" hidden>
+    <section class="table-head">
+      <h2>전체 비교표</h2>
+      <p class="sub" id="tableSub">바이오더마 아토덤 인텐시브 밤 500ml · 2026-12-18 갱신 · 13건<br>프랑스산 · 나오스코리아(유) 수입 기준 · 배송비 포함</p>
+      <div class="tally" id="tally"></div>
+      <div class="actions">
+        <button class="act act-csv" type="button" data-export="csv">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>CSV 내려받기
+        </button>
+        <button class="act" type="button" data-export="json">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>JSON
+        </button>
+        <button class="act act-copy" type="button" data-export="md">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h7"/></svg>마크다운 표
+        </button>
+      </div>
+    </section>
+
+    <nav class="filters" aria-label="상태 필터">
+      <div class="filters-in">
+        <button class="fchip active" type="button" data-filter="all">전체 <b data-count="all">0</b></button>
+        <button class="fchip" type="button" data-filter="official">공식 유통 확인 <b data-count="official">0</b></button>
+        <button class="fchip" type="button" data-filter="parallel">병행·제3국 <b data-count="parallel">0</b></button>
+        <button class="fchip" type="button" data-filter="insufficient">고시 부족 <b data-count="insufficient">0</b></button>
+        <button class="fchip fchip-add" type="button" data-act="open-add">+ 물품 추가</button>
+      </div>
+    </nav>
+
+    <div class="list" id="list"></div>
+    <p class="empty" id="empty" hidden>이 상태에 해당하는 물품이 아직 없어요.</p>
+    <p class="more-note" style="padding:0 16px 10px">2026-12-17 조사 + 2026-12-18 G마켓 판매자 Q&amp;A 답변 반영. 상태와 메모는 이 기기에 저장되고, 위 버튼으로 CSV · JSON · 마크다운 표로 꺼낼 수 있어요. 가격·재고는 바뀔 수 있어요.</p>
+  </main>
+
+  <nav class="tabbar" aria-label="화면 전환">
+    <button class="tab" type="button" data-tab="home" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      검색·베스트
+    </button>
+    <button class="tab" type="button" data-tab="table">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 4v16"/></svg>
+      전체 비교표 <span id="tabCount">13건</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 물품 추가 시트 -->
+<div class="sheet" id="addSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="sheet-head">
+      <h2 id="addTitle">물품 한 줄 추가</h2>
+      <button class="xbtn" type="button" data-act="close-add">닫기</button>
+    </div>
+    <form class="form" id="addForm">
+      <label class="field">쇼핑몰
+        <input name="mall" required placeholder="예: 쿠팡" autocomplete="off">
+      </label>
+      <label class="field">상품명
+        <input name="name" required placeholder="예: 아토덤 인텐시브 밤 500ml · 1개" autocomplete="off">
+      </label>
+      <label class="field">상품번호 · 판매자
+        <input name="pno" placeholder="선택 사항" autocomplete="off">
+      </label>
+      <div class="pair">
+        <label class="field">가격(원)
+          <input name="price" inputmode="numeric" placeholder="26150" autocomplete="off">
+        </label>
+        <label class="field">배송비
+          <input name="ship" placeholder="무료 / 3,000원" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">제조국
+        <input name="origin" placeholder="프랑스 / 확인 안 함" autocomplete="off">
+      </label>
+      <label class="field">책임판매업자 · 수입사
+        <input name="importer" placeholder="나오스코리아(유)" autocomplete="off">
+      </label>
+      <label class="field">상태
+        <select name="status">
+          <option value="insufficient">고시 정보 부족</option>
+          <option value="official">공식 유통 확인</option>
+          <option value="parallel">병행·제3국 확인 필요</option>
+        </select>
+      </label>
+      <label class="field">사용기한
+        <input name="expiry" placeholder="제조일로부터 3년" autocomplete="off">
+      </label>
+      <label class="field">메모
+        <textarea name="note" rows="2" placeholder="확인한 내용·답변"></textarea>
+      </label>
+      <label class="field">상품 링크
+        <input name="link" inputmode="url" placeholder="https://" autocomplete="off">
+      </label>
+      <div class="form-foot">
+        <button class="btn-ghost" type="button" data-act="close-add">취소</button>
+        <button class="btn-primary" type="submit">수첩에 추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 마크다운 표 시트 -->
+<div class="sheet" id="mdSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+    <div class="sheet-head">
+      <h2 id="mdTitle">마크다운 표</h2>
+      <button class="xbtn" type="button" data-act="close-md">닫기</button>
+    </div>
+    <p class="md-hint">아래 표를 <b>길게 눌러 전체 선택 → 복사</b>하거나, MD 파일로 내려받으세요.</p>
+    <pre class="mdpre" id="mdText"></pre>
+    <div class="form-foot">
+      <button class="btn-ghost" type="button" data-act="select-md">전체 선택</button>
+      <button class="btn-primary" type="button" data-act="download-md">MD 파일로 내려받기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 복사 대체 시트 (클립보드가 막힌 화면용) -->
+<div class="sheet" id="copySheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+    <div class="sheet-head">
+      <h2 id="copyTitle">문의 초안 복사</h2>
+      <button class="xbtn" type="button" data-act="close-copy">닫기</button>
+    </div>
+    <p class="md-hint">이 화면에서는 자동 복사가 막혀 있어요. 아래 글상자를 <b>길게 눌러 전체 선택 → 복사</b>해 주세요.</p>
+    <textarea class="copy-area" id="copyArea" rows="5" readonly></textarea>
+    <div class="form-foot">
+      <button class="btn-ghost" type="button" data-act="close-copy">닫기</button>
+      <button class="btn-primary" type="button" data-act="select-copy">전체 선택</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var UPDATED = '2026-12-18';
+  var PRODUCT_TITLE = '바이오더마 아토덤 인텐시브 밤 500ml';
+  var PRODUCT_NOTE = '프랑스산 · 나오스코리아(유) 수입 기준, 중국 경유·수입처 불명 제외';
+
+  var BADGE = {
+    official: { label: '공식 유통 확인', cls: 'official' },
+    parallel: { label: '병행·제3국 확인 필요', cls: 'parallel' },
+    insufficient: { label: '고시 정보 부족', cls: 'insufficient' }
+  };
+  var EVID = {
+    notice: { label: '고시 확인', cls: 'notice' },
+    seller: { label: '판매자 진술', cls: 'seller' },
+    unverified: { label: '증빙 미확인', cls: 'unverified' }
+  };
+  var LEVEL = {
+    'public': { label: '공개 % 확인', cls: 'public' },
+    order: { label: '전성분 위치(상·중·하)', cls: 'order' },
+    unknown: { label: '함량 미공개', cls: 'unknown' }
+  };
+  var OLD_STATUS = { clear: 'official', unclear: 'parallel', checking: 'insufficient' };
+  var KEY = { status: 'pc.status.', memo: 'pc.memo.', ids: 'pc.ids', item: 'pc.item.' };
+  var V2 = [
+    '식약처 회수·행정처분 이력',
+    '국가별 처방 차이 (내수용 vs 해외판)',
+    '인체적용시험 · 리뷰/협찬 신뢰도',
+    '판매자 신뢰 신호 (업력·CS·누락 이슈)'
+  ];
+  var FUNC_DEFAULT = '이번 조사에서 식약처 기능성 표시는 확인하지 않았어요.';
+  var RENEWAL_DEFAULT = '확인 안 함 (이번 조사 미확인)';
+
+  /* ── 조사 데이터 (2026-12-17 조사 + 2026-12-18 Q&A 답변·가격 확인) ── */
+  var INITIAL = [
+    {
+      id: 'gm-4445350392', mall: 'G마켓', seller: '뷰티에비뉴', name: '아토덤 인텐시브 밤 500ml · 1개', pno: '4445350392',
+      price: 26150, priceNote: '쿠폰 최대가 (5% 깜짝 + 시크릿 12% 중복)', ship: '무료 · CJ택배', unitNote: '', per100: 5230,
+      origin: '프랑스', importer: '나오스 / 나오스코리아(유)', expiry: '2029년 2월 1일까지 (판매자 답변 2026-12-18)', expiryShort: '2029.02.01',
+      badge: 'official', channel: '나오스코리아(유) 공식 수입 정품 · 공식유통경로 입고 (판매자 Q&A 2026-12-18)',
+      signal: '신호 없음 — 판매자 Q&A(2026-12-18): 나오스코리아 수입 정품, 공식유통경로 입고',
+      ingLevel: 'unknown', ingText: '뷰티에비뉴 고시에는 전성분 전체가 기재돼 있으나, 이번 조사에서 원문을 전사·확인하지 않아 함량·순서는 미확인이에요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'notice'], evidenceNote: '유통경로·유통기한은 판매자 Q&A 답변(2026-12-18), 제조국·책임판매업자는 고시에서 확인했어요.',
+      conclusion: '케이엠씨 2개팩보다 개당 855원 비싸지만, 유통기한이 2029년 2월로 넉넉해요.',
+      qna: '답변 완료 (2026-12-18 09:00) · 나오스코리아 공식 수입 정품, 유통기한 2029.02.01',
+      note: '고시가 충실(나오스코리아(유)·프랑스·성분 전체). 12-17 문의 508527004에 12-18 공식 수입 정품 답변.',
+      inquiry: '', link: 'https://item.gmarket.co.kr/Item?goodscode=4445350392', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'gm-4445350425', mall: 'G마켓', seller: '뷰티에비뉴', name: '아토덤 인텐시브 밤 500ml · 2개팩', pno: '4445350425',
+      price: 49630, priceNote: '쿠폰 최대가 (5% 깜짝 + 시크릿 12% 중복)', ship: '무료 · CJ택배', unitNote: '개당 24,815원', per100: 4963,
+      origin: '프랑스', importer: '나오스 / 나오스코리아(유)', expiry: '2029년 2월 1일까지 (판매자 답변 2026-12-18)', expiryShort: '2029.02.01',
+      badge: 'official', channel: '나오스코리아(유) 공식 수입 정품 · 공식유통경로 입고 (판매자 Q&A 2026-12-18)',
+      signal: '신호 없음 — 판매자 Q&A(2026-12-18): 나오스코리아 수입 정품, 공식유통경로 입고',
+      ingLevel: 'unknown', ingText: '뷰티에비뉴 고시에는 전성분 전체가 기재돼 있으나, 이번 조사에서 원문을 전사·확인하지 않아 함량·순서는 미확인이에요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'notice'], evidenceNote: '유통경로·유통기한은 판매자 Q&A 답변(2026-12-18), 제조국·책임판매업자·성분 고시는 고시에서 확인했어요(전성분 원문 미전사).',
+      conclusion: '케이엠씨 2개팩보다 개당 855원 비싸지만, 유통기한이 2029년 2월로 넉넉해요.',
+      qna: '답변 완료 (2026-12-18 09:00) · 나오스코리아 공식 수입 정품, 유통기한 2029.02.01',
+      note: '고시 성분 전체 기재. 12-17 문의에 12-18 공식 수입 정품 답변.',
+      inquiry: '', link: 'https://item.gmarket.co.kr/Item?goodscode=4445350425', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'gm-4884336901', mall: 'G마켓', seller: '케이엠씨밸런스', name: '아토덤 인텐시브 밤 500ml · 1개', pno: '4884336901',
+      price: 24710, priceNote: '쿠폰 최대가 (크리스마스 7% + 시크릿 12% 중복)', ship: '무료 · CJ택배', unitNote: '', per100: 4942,
+      origin: '프랑스 (판매자 Q&A 2026-12-18)', importer: '나오스코리아(유) (판매자 Q&A 2026-12-18 · 고시엔 미기재)', expiry: '2028년 12월 이후 (판매자 답변 2026-12-18)', expiryShort: '2028.12 이후',
+      badge: 'official', channel: '나오스코리아(유) 공식 수입 정품 · 공식유통경로 입고 (판매자 Q&A 2026-12-18)',
+      signal: '신호 없음 — 판매자 Q&A(2026-12-18): 나오스코리아 수입 정품, 공식유통경로 입고',
+      ingLevel: 'unknown', ingText: '고시에 성분이 "상세페이지 참조"로만 적혀 있어 확인하지 못했어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'unverified'], evidenceNote: '유통경로·제조국·유통기한은 판매자 Q&A 답변(2026-12-18). 고시는 성분·사용기한이 "상세페이지 참조"로만 표기돼 있고, 입고 증빙(거래명세서 등)은 증빙 미확인이에요.',
+      conclusion: '1통만 필요하면 이게 가장 싸요. 1등 2개팩보다 개당 750원 차이예요.',
+      qna: '답변 완료 (2026-12-18 09:05) · 나오스코리아 공식 수입 정품, 유통기한 2028.12 이후',
+      note: '12-17엔 고시가 "상세페이지 참조" 위주였음. 12-18 Q&A에서 공식 유통 정품 답변. 검색 목록 기준 최저가.',
+      inquiry: '안녕하세요, 공식 유통 정품 답변 잘 받았습니다. 구매 전 두 가지만 더 확인하고 싶어 문의드립니다.\n상품정보제공고시에 성분과 사용기한이 "상세페이지 참조"로만 적혀 있는데, 전성분과 현재 출고분의 유통기한을 알려 주실 수 있을까요?\n가능하시면 나오스코리아 공식 유통 입고를 확인할 수 있는 자료(거래명세서 등)도 함께 확인 부탁드립니다. 감사합니다.',
+      link: 'https://item.gmarket.co.kr/Item?goodscode=4884336901', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'gm-4884336923', mall: 'G마켓', seller: '케이엠씨밸런스', name: '아토덤 인텐시브 밤 500ml · 2개팩', pno: '4884336923',
+      price: 47920, priceNote: '쿠폰 최대가 (크리스마스 7% + 시크릿 12% 중복)', ship: '무료 · CJ택배', unitNote: '개당 23,960원', per100: 4792,
+      origin: '프랑스 (판매자 Q&A 2026-12-18)', importer: '나오스코리아(유) (판매자 Q&A 2026-12-18 · 고시엔 미기재)', expiry: '2028년 12월 이후 (판매자 답변 2026-12-18)', expiryShort: '2028.12 이후',
+      badge: 'official', channel: '나오스코리아(유) 공식 수입 정품 · 공식유통경로 입고 (판매자 Q&A 2026-12-18)',
+      signal: '신호 없음 — 판매자 Q&A(2026-12-18): 나오스코리아 수입 정품, 공식유통경로 입고',
+      ingLevel: 'unknown', ingText: '고시에 성분이 "상세페이지 참조"로만 적혀 있어 확인하지 못했어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'unverified'], evidenceNote: '유통경로·제조국·유통기한은 판매자 Q&A 답변(2026-12-18). 고시는 성분·사용기한이 "상세페이지 참조"로만 표기돼 있고, 입고 증빙(거래명세서 등)은 증빙 미확인이에요.',
+      conclusion: '지금 공식 유통 확인 중 한 통 환산이 가장 싸요. 2통이 필요하면 1순위예요.',
+      qna: '답변 완료 (2026-12-18 09:05) · 나오스코리아 공식 수입 정품, 유통기한 2028.12 이후',
+      note: '12-17엔 고시를 펼치지 못해 미확인이었음. 12-18 Q&A에서 공식 유통 정품 답변. 쿠폰 최대가 기준 개당 23,960원.',
+      inquiry: '안녕하세요, 공식 유통 정품 답변 잘 받았습니다. 구매 전 두 가지만 더 확인하고 싶어 문의드립니다.\n상품정보제공고시에 성분과 사용기한이 "상세페이지 참조"로만 적혀 있는데, 전성분과 현재 출고분의 유통기한을 알려 주실 수 있을까요?\n가능하시면 나오스코리아 공식 유통 입고를 확인할 수 있는 자료(거래명세서 등)도 함께 확인 부탁드립니다. 감사합니다.',
+      link: 'https://item.gmarket.co.kr/Item?goodscode=4884336923', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'gm-1649286838', mall: 'G마켓', seller: '이데이몰닷컴', name: '아토덤 인텐시브 밤 500ml · 2개', pno: '1649286838',
+      price: 48850, priceNote: '판매가', ship: '무료 · 롯데택배', unitNote: '개당 24,425원', per100: 4885,
+      origin: '프랑스', importer: '13개 항목 전부 "상세페이지 참조"', expiry: '소비기한 2029년 3월 · 개봉 후 6개월 이내 권장 (판매자 답변 2026-12-18)', expiryShort: '2029.03',
+      badge: 'parallel', channel: '병행수입 · 수입국 싱가포르 (판매자 Q&A 2026-12-18 인정)',
+      signal: '병행수입 · 현지 유통 원형 그대로에 한글 스티커만 부착, 홀로그램·밀봉씰 없을 수 있음 (판매자 답변)',
+      ingLevel: 'unknown', ingText: '고시 13개 항목이 모두 "상세페이지 참조"로만 적혀 있어 성분을 확인하지 못했어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'unverified'], evidenceNote: '병행수입·수입국(싱가포르)은 판매자 Q&A 답변(2026-12-18). "수입신고필증 발급·한국의약품수출입협회 정품 동일성 검사 통과"는 판매자 주장이며 증빙은 확인하지 않았어요.',
+      conclusion: '가격은 매력적이지만, 싱가포르 병행수입이라 공식 유통보다 한 단계 확인이 필요해요.',
+      qna: '답변 완료 (2026-12-18 11:56) · 병행수입(싱가포르) 인정, 소비기한 2029.03',
+      note: '6곳 중 유일하게 병행수입임을 인정. "수입신고필증 완료·정품 동일성 검사 통과"는 판매자 주장이고 증빙 미확인. 홀로그램·밀봉씰이 없을 수 있다고 명시.',
+      inquiry: '안녕하세요, 구매 전 확인하고 싶은 점이 있어 문의드립니다.\n싱가포르 병행수입 제품이라고 답변해 주셨는데, 수입신고필증과 정품 동일성 검사 확인 자료를 요청드려도 될까요?\n또한 현재 출고분의 소비기한과 한글 표기(성분·사용기한)가 어디에 부착되는지 알려 주시면 감사하겠습니다.',
+      link: 'https://item.gmarket.co.kr/Item?goodscode=1649286838', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'gm-4598518056', mall: 'G마켓', seller: '닥터인', name: '아토덤 인텐시브 밤 500ml · 펌프형', pno: '4598518056',
+      price: 25110, priceNote: '쿠폰 최대가 (크리스마스 7% + 시크릿 12% 중복)', ship: '무료 · 롯데택배', unitNote: '', per100: 5022,
+      origin: '프랑스', importer: '"바이오더마 코리아(유)" — 다른 판매처는 나오스코리아(유) (고시 표기)', expiry: '2029년 3월 1일까지 (판매자 답변 2026-12-18)', expiryShort: '2029.03.01',
+      badge: 'official', channel: '나오스코리아(유) 공식 수입 정품 · 병행 아님 (판매자 Q&A 2026-12-18)',
+      signal: '신호 없음 — 판매자 Q&A(2026-12-18): 병행 아님, 나오스코리아 공식 수입 정품, 홀로그램·한글라벨 확인 가능',
+      ingLevel: 'unknown', ingText: '고시 성분이 "상세설명 참조"로만 적혀 있어 확인하지 못했어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'notice'], evidenceNote: '유통경로는 판매자 Q&A 답변(2026-12-18), 제조국·책임판매업자는 고시에서 확인. 다만 고시상 책임판매업자 표기("바이오더마 코리아(유)")가 다른 판매처와 달라 확인 메모가 필요해요.',
+      conclusion: '단품 기준 2순위예요. 책임판매업자 표기가 다른 곳과 달라 표기 확인을 남겨 두었어요.',
+      qna: '답변 완료 (2026-12-18 15:02) · 병행 아님 · 나오스코리아 공식 수입 정품 · 유통기한 29.03.01',
+      note: '고시상 책임판매업자가 "바이오더마 코리아(유)"로 표기(다른 판매처는 나오스코리아(유)). 판매자 답변에서 병행 아님·나오스코리아 공식 수입 정품·홀로그램·한글라벨 확인 가능이라고 답함.',
+      inquiry: '안녕하세요, 공식 수입 정품 답변 감사합니다. 한 가지 더 확인하고 싶습니다.\n상품정보제공고시의 책임판매업자가 "바이오더마 코리아(유)"로 표기되어 있는데, 나오스코리아(유)와 어떤 관계인지 알려 주실 수 있을까요?\n현재 출고분의 유통기한과 정품 홀로그램·한글라벨 부착 여부도 다시 한번 확인 부탁드립니다.',
+      link: 'https://item.gmarket.co.kr/Item?goodscode=4598518056', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'gm-4372802208', mall: 'G마켓', seller: 'GS_SHOP 법인', name: '아토덤 인텐시브 밤 500ml + 핸드크림', pno: '4372802208',
+      price: 41610, priceNote: '38,610원 + 배송비 3,000원 (결제할인 시 39,680원)', ship: '3,000원 · 자체배송', unitNote: '세트(500ml + 핸드크림)', per100: 8322,
+      origin: '프랑스', importer: '제조업자 나오스 / 책임판매업자 나오스코리아(유)', expiry: '개봉 후 12개월 이내', expiryShort: '개봉 후 12개월',
+      badge: 'official', channel: '제목에 "공식" 표기 · 책임판매업자 나오스코리아(유) (고시 확인)',
+      signal: '신호 없음 — 고시상 제조국 프랑스·책임판매업자 나오스코리아(유)',
+      ingLevel: 'unknown', ingText: '고시 성분은 "상세페이지 참조"로만 적혀 있어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['notice'], evidenceNote: '제조국·책임판매업자는 고시 확인. 성분은 "상세페이지 참조"로만 표기돼 있어요.',
+      conclusion: '핸드크림이 포함된 세트예요. 배송비 포함 41,610원, 100ml당 8,322원이에요.',
+      qna: '0건',
+      note: '제목에 "공식" 표기, 수입사·제조국이 명확. 성분은 상세페이지 참조. 500ml 외에 핸드크림이 포함된 세트.',
+      inquiry: '안녕하세요, 구매 전 확인하고 싶은 점이 있어 문의드립니다.\n상품정보제공고시의 전성분이 "상세페이지 참조"로 적혀 있는데, 전성분과 구성(핸드크림 포함) 내용을 알려 주실 수 있을까요?\n현재 출고분의 사용기한도 함께 확인 부탁드립니다. 감사합니다.',
+      link: 'https://item.gmarket.co.kr/Item?goodscode=4372802208', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'wc-309091839', mall: 'W컨셉', seller: '더마초이스', name: '아토덤 인텐시브 밤 500ml · 2개 세트', pno: '309091839',
+      price: 68800, priceNote: '세트가 (20% 할인)', ship: '무료 (제주·도서산간 3,000원)', unitNote: '개당 34,400원', per100: 6880,
+      origin: '프랑스', importer: '나오스코리아(유)', expiry: '2029년 2월까지 (2026년 2월 말 이후 제조분)', expiryShort: '2029.02',
+      badge: 'official', channel: '나오스코리아(유) 수입 · 더마초이스 공식몰 (고시 확인, 피부전문가용 라인)',
+      signal: '신호 없음 — 고시·판매처 표기 나오스코리아(유) (피부전문가·병의원용 라인)',
+      ingLevel: 'unknown', ingText: '이번 조사에서 전성분 원문은 확인하지 않았어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['notice'], evidenceNote: '제조국·책임판매업자·유통기한을 고시·상품 페이지에서 확인했어요. 성분 원문은 미전사.',
+      conclusion: '판매처 자체의 공식성이 가장 확실한 축이에요. G마켓보다 개당 10,440원 비싸요.',
+      qna: '—',
+      note: '피부전문가(병의원)용이라 별도 박스 없이 본품 2개로 발송. 2026-12-18 재고 있음·당일출고·어제와 동일 가격.',
+      inquiry: '', link: 'https://www.wconcept.co.kr/Product/309091839', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'dc-single', mall: '더마초이스', seller: '공식몰', name: '아토덤 인텐시브 밤 500ml · 단품', pno: '—',
+      price: 35000, priceNote: '판매가 (65% 할인)', ship: '무료 (2만원 이상)', unitNote: '', per100: 7000,
+      origin: '프랑스', importer: '나오스코리아(유)', expiry: '확인 안 함', expiryShort: '확인 안 함',
+      badge: 'official', channel: '나오스코리아(유) 수입 · 더마초이스 공식몰',
+      signal: '신호 없음 — 공식몰, 나오스코리아(유)',
+      ingLevel: 'unknown', ingText: '이번 조사에서 전성분 원문은 확인하지 않았어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['notice'], evidenceNote: '제조국·책임판매업자를 상품 페이지에서 확인했어요. 유통기한·성분 원문은 미확인.',
+      conclusion: '공식몰 단품 중 가장 싸요. 1통만 필요하고 판매처 공식성을 우선하면 좋은 선택이에요.',
+      qna: '—',
+      note: '병의원용 라인. 1통만 필요할 때 공식몰 중 가장 저렴. 2026-12-18 재고 있음·오늘 출발.',
+      inquiry: '', link: 'https://dermachoice.co.kr/product/%EB%B0%94%EC%9D%B4%EC%98%A4%EB%8D%94%EB%A7%88-%EC%95%84%ED%86%A0%EB%8D%A4-%EC%9D%B8%ED%85%90%EC%8B%9C%EB%B8%8C-%EB%B0%A4-500ml/12/', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: '11st-1995548887', mall: '11번가', seller: '유로플라자', name: '아토덤 인텐시브 밤 500ml · 독일 직배송', pno: '1995548887',
+      price: 34800, priceNote: '30,900원 + 배송비 3,900원', ship: '3,900원 · 해외배송', unitNote: '', per100: 6960,
+      origin: '확인 안 함', importer: '유로플라자 · 독일 JSK GmbH 직발송', expiry: '확인 안 함', expiryShort: '확인 안 함',
+      badge: 'parallel', channel: '독일 JSK GmbH 직발송 해외직구 (국내 유통 아님)',
+      signal: '해외직구(독일 직배송) — 통관·국내 책임판매업자·유통기한 확인 필요',
+      ingLevel: 'unknown', ingText: '해외직구 상품으로 이번 조사에서 성분을 확인하지 않았어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['seller', 'unverified'], evidenceNote: '판매 페이지에 해외직구·독일 직발송으로 표시. 원산지·유통기한·성분은 확인하지 못했어요.',
+      conclusion: '해외직구라 가격은 싸지만, 통관·유통기한 확인이 필요해요.',
+      qna: '—',
+      note: '국내 유통이 아닌 해외직구. 통관·배송 때문에 1월 초 도착 예정.',
+      inquiry: '안녕하세요, 해외직구로 구매 전 확인하고 싶은 점이 있어 문의드립니다.\n독일에서 직발송되는 제품의 제조국·유통기한과 국내 통관·배송 예정 기간을 알려 주실 수 있을까요?\n한글 표기(성분·사용기한)와 정품 확인 방법도 함께 안내 부탁드립니다. 감사합니다.',
+      link: 'https://www.11st.co.kr/products/1995548887', checkedAt: '2026-12-17', custom: false
+    },
+    {
+      id: 'ssg-1000528815537', mall: 'SSG.COM', seller: '바이오더마 공식몰', name: '아토덤 인텐시브 밤 500ml · 단품', pno: '1000528815537',
+      price: 42900, priceNote: '39,900원 + 배송비 3,000원', ship: '3,000원', unitNote: '', per100: 8580,
+      origin: '프랑스', importer: '나오스코리아(유) 공식 직영', expiry: '확인 안 함', expiryShort: '확인 안 함',
+      badge: 'official', channel: '나오스코리아(유) 공식 직영몰 (SSG)',
+      signal: '신호 없음 — 나오스코리아(유) 공식 직영몰',
+      ingLevel: 'unknown', ingText: '이번 조사에서 전성분 원문은 확인하지 않았어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['notice'], evidenceNote: '수입사 공식 직영몰 표기를 상품 페이지에서 확인했어요. 유통기한·성분 원문은 미확인.',
+      conclusion: '수입사 공식 직영몰이라 수입 경로가 가장 확실한 축이에요. 2026-12-18 기준 42,900원.',
+      qna: '—',
+      note: '나오스코리아 공식 직영몰이라 수입 경로가 가장 확실. 카드혜택가 37,905원(조건부, 배송비 포함 40,905원)은 제외. 12-18 재고 있음.',
+      inquiry: '', link: 'https://www.ssg.com/item/itemView.ssg?itemId=1000528815537', checkedAt: '2026-12-18', custom: false
+    },
+    {
+      id: 'oy-A000000171829', mall: '올리브영', seller: '매장·온라인', name: '아토덤 인텐시브 밤 500ml · 단품', pno: 'A000000171829',
+      price: 43200, priceNote: '10% 할인가 (가격기록 사이트 기준)', ship: '무료', unitNote: '', per100: 8640,
+      origin: '확인 안 함', importer: '확인 안 함', expiry: '확인 안 함', expiryShort: '확인 안 함',
+      badge: 'insufficient', channel: '고시 미확인 · 자동 접속 차단으로 실시간 재고 미확인',
+      signal: '확인 안 함 — 2026-12-17 오후 품절(가격기록 사이트 기준), 공식 앱 실시간 확인 미실시',
+      ingLevel: 'unknown', ingText: '고시를 확인하지 못했어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['unverified'], evidenceNote: '자동 접속이 막혀 고시·재고를 확인하지 못했어요. 앱에서 직접 확인이 필요해요.',
+      conclusion: '고시·재고가 확인되지 않았어요. 구매 전 앱에서 재고부터 확인해야 해요.',
+      qna: '—',
+      note: '지난 11월엔 판매종료 상태였고 12-17 웹엔 43,200원으로 표시. 가격기록 사이트 기준 12-17 오후 품절. 앱에서 실시간 재고 확인 필요.',
+      inquiry: '안녕하세요, 구매 전 재고와 상품 정보를 확인하고 싶어 문의드립니다.\n아토덤 인텐시브 밤 500ml 현재 온라인·매장 재고와 판매 여부를 알려 주실 수 있을까요?\n상품정보제공고시의 책임판매업자·사용기한 표기도 확인 부탁드립니다. 감사합니다.',
+      link: 'https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000171829', checkedAt: '2026-12-17', custom: false
+    },
+    {
+      id: 'naos-official', mall: '나오스 공식몰', seller: 'naosmall.kr', name: '아토덤 인텐시브 밤 500ml · 단품', pno: '—',
+      price: 48000, priceNote: '정가', ship: '확인 안 함', unitNote: '', per100: 9600,
+      origin: '프랑스', importer: '나오스코리아(유)', expiry: '확인 안 함', expiryShort: '확인 안 함',
+      badge: 'official', channel: '수입사(나오스코리아(유)) 직영몰 정가 · 현재 품절(SOLD OUT, 2026-12-18)',
+      signal: '신호 없음 — 수입사 직영 정가 · 품절(SOLD OUT)',
+      ingLevel: 'unknown', ingText: '이번 조사에서 전성분 원문은 확인하지 않았어요.',
+      funcText: FUNC_DEFAULT, renewal: RENEWAL_DEFAULT,
+      evidence: ['notice'], evidenceNote: '수입사 직영몰 정가. 2026-12-18 기준 품절(SOLD OUT)로 구매 버튼이 없어요.',
+      conclusion: '수입사 직영 정가 기준선이에요. 2026-12-18 기준 품절이에요.',
+      qna: '—',
+      note: '수입사 직영 정가. 12-18 기준 품절(SOLD OUT). 200ml는 23,100원(30% 할인) 재고 있음.',
+      inquiry: '', link: 'https://naosmall.kr', checkedAt: '2026-12-18', custom: false
+    }
+  ];
+
+  var BEST_IDS = ['gm-4884336923', 'gm-4884336901', 'gm-4445350425'];
+
+  /* ── 데모 예시 (실제 조회 아님) ── */
+  var DEMO_ITEMS = [
+    {
+      key: 'demo-1', badge: 'official', conclusion: '식약처 미백 기능성 고시와 공식 유통이 확인된 제품이에요. (데모 예시)',
+      title: '가상 제품 A · 나이아신아마이드 세럼 30ml', meta: '데모 공식몰 · 브랜드 직영 (가상)', price: 18900, priceSub: '배송비 포함 · 무료배송',
+      per100: '100ml당 63,000원', pills: ['유통기한 2028.09 (데모)'], linkLabel: '', link: '', linkNote: '', linkSub: '',
+      det: {
+        ingLevel: 'public', ingText: '나이아신아마이드 5% — 고시에 함량 % 공개 (데모 예시)',
+        funcText: '미백 2중 기능성 화장품 고시 (데모 예시)', origin: '대한민국 (데모 예시)', importer: '데모 공식 수입사 (가상)',
+        channel: '브랜드 공식몰 직영 (데모 예시)', signal: '신호 없음 — 공식몰 직영 (데모 예시)',
+        renewal: '신형 · 리뉴얼 후 제품 (데모 예시)', expiry: '2028년 9월까지 (데모 예시)',
+        priceLine: '18,900원 · 배송비 포함 (데모 예시)', per100Text: '63,000원 (30ml 기준, 데모 예시)',
+        evidence: ['notice'], evidenceNote: '데모 예시 — 실제 식약처·쇼핑몰 조회 결과가 아닙니다.',
+        inquiry: ''
+      }
+    },
+    {
+      key: 'demo-2', badge: 'parallel', conclusion: '가격은 가장 싸지만, 제3국 경유 병행수입 신호가 있어요. (데모 예시)',
+      title: '가상 제품 B · 비타민C 세럼 30ml', meta: '데모 오픈마켓 · 판매자 미상 (가상)', price: 9900, priceSub: '배송비 포함 · 무료배송',
+      per100: '100ml당 33,000원', pills: ['유통기한 확인 안 됨 (데모)'], linkLabel: '', link: '', linkNote: '', linkSub: '',
+      det: {
+        ingLevel: 'order', ingText: '나이아신아마이드 — %는 없고 전성분표 상위(상) 위치 (데모 예시)',
+        funcText: '기능성 표시 없음 (데모 예시)', origin: '확인 안 됨 (데모 예시)', importer: '확인 안 됨 (데모 예시)',
+        channel: '제3국 경유 병행수입 신호 (데모 예시)', signal: '병행수입 · 제3국 경유 신호 (데모 예시)',
+        renewal: '확인 안 함 (데모 예시)', expiry: '확인 안 됨 (데모 예시)',
+        priceLine: '9,900원 · 배송비 포함 (데모 예시)', per100Text: '33,000원 (30ml 기준, 데모 예시)',
+        evidence: ['seller'], evidenceNote: '데모 예시 — 판매자 진술만 있고 증빙은 확인하지 못한 상황을 가정합니다.',
+        inquiry: '안녕하세요, 구매 전 확인하고 싶은 점이 있어 문의드립니다.\n이 제품이 공식 수입 정품인지 병행수입인지, 병행이라면 수입 국가와 경로를 알려 주실 수 있을까요?\n현재 출고분의 유통기한과 정품 확인 방법도 함께 안내 부탁드립니다. 감사합니다.'
+      }
+    },
+    {
+      key: 'demo-3', badge: 'insufficient', conclusion: '고시 정보가 부족해 가격만 보고 고르기 어려워요. (데모 예시)',
+      title: '가상 제품 C · 레티놀 세럼 30ml', meta: '데모 오픈마켓 · 판매자 미상 (가상)', price: 24900, priceSub: '21,900원 + 배송비 3,000원',
+      per100: '100ml당 83,000원', pills: ['유통기한 확인 안 됨 (데모)'], linkLabel: '', link: '', linkNote: '', linkSub: '',
+      det: {
+        ingLevel: 'unknown', ingText: '성분·함량 미공개 (데모 예시)',
+        funcText: '확인 안 됨 (데모 예시)', origin: '확인 안 됨 (데모 예시)', importer: '"상세페이지 참조" (데모 예시)',
+        channel: '유통경로 표기 없음 (데모 예시)', signal: '확인 안 됨 (데모 예시)',
+        renewal: '확인 안 함 (데모 예시)', expiry: '확인 안 됨 (데모 예시)',
+        priceLine: '24,900원 · 배송비 포함 (데모 예시)', per100Text: '83,000원 (30ml 기준, 데모 예시)',
+        evidence: ['unverified'], evidenceNote: '데모 예시 — 고시·증빙을 확인하지 못한 상황을 가정합니다.',
+        inquiry: '안녕하세요, 구매 전 확인하고 싶은 점이 있어 문의드립니다.\n상품정보제공고시의 성분·사용기한이 "상세페이지 참조"로만 적혀 있는데, 전성분과 현재 출고분의 유통기한을 알려 주실 수 있을까요?\n공식 수입 정품인지, 병행수입이라면 수입 국가와 경로도 함께 확인 부탁드립니다. 감사합니다.'
+      }
+    }
+  ];
+
+  /* ── 저장 · 도구 ── */
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function money(n) {
+    if (n === null || n === undefined || n === '' || isNaN(Number(n))) { return '—'; }
+    return Number(n).toLocaleString('ko-KR') + '원';
+  }
+  function memoOf(it) { return it.memo === undefined || it.memo === null ? '' : it.memo; }
+  function normBadge(v) {
+    if (BADGE[v]) { return v; }
+    if (OLD_STATUS[v]) { return OLD_STATUS[v]; }
+    return 'insufficient';
+  }
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    if (toastTimer) { clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
+  }
+
+  var state = { query: 'home', qText: '', filter: 'all', tab: 'home', items: [] };
+
+  function buildItems() {
+    var out = [];
+    var i, it, s, m, raw, ids, id;
+    for (i = 0; i < INITIAL.length; i++) {
+      it = {};
+      for (var k in INITIAL[i]) { if (Object.prototype.hasOwnProperty.call(INITIAL[i], k)) { it[k] = INITIAL[i][k]; } }
+      s = lsGet(KEY.status + it.id);
+      if (s) { it.badge = normBadge(s); }
+      m = lsGet(KEY.memo + it.id);
+      if (m !== null) { it.memo = m; }
+      out.push(it);
+    }
+    ids = (lsGet(KEY.ids) || '').split(',');
+    for (i = 0; i < ids.length; i++) {
+      id = ids[i].replace(/^\s+|\s+$/g, '');
+      if (!id) { continue; }
+      raw = lsGet(KEY.item + id);
+      if (!raw) { continue; }
+      try { it = JSON.parse(raw); } catch (e) { continue; }
+      if (!it || !it.id) { continue; }
+      it.custom = true;
+      it.badge = normBadge(it.badge || it.status);
+      s = lsGet(KEY.status + it.id);
+      if (s) { it.badge = normBadge(s); }
+      m = lsGet(KEY.memo + it.id);
+      if (m !== null) { it.memo = m; }
+      out.push(it);
+    }
+    return out;
+  }
+
+  function itemById(id) {
+    for (var i = 0; i < state.items.length; i++) { if (state.items[i].id === id) { return state.items[i]; } }
+    return null;
+  }
+
+  /* ── 탭 1: 검색 결과 · 베스트 카드 ── */
+  var resultEl = document.getElementById('result');
+  var chipsEl = document.getElementById('chips');
+  var qInput = document.getElementById('q');
+
+  function syncChips() {
+    var chips = chipsEl.querySelectorAll('[data-query]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-query') === state.query);
+      chips[i].setAttribute('aria-pressed', chips[i].getAttribute('data-query') === state.query ? 'true' : 'false');
+    }
+  }
+
+  function ctxBar(kind, text) {
+    return '<div class="ctxbar"><span class="ctx-kind">' + esc(kind) + '</span><b class="ctx-text">' + esc(text) + '</b>' +
+      '<button class="ctx-x" type="button" data-act="clear-query">✕ 지우기</button></div>';
+  }
+
+  function detailHtml(d) {
+    var lv = LEVEL[d.ingLevel] || LEVEL.unknown;
+    var ev = d.evidence || [];
+    var evHtml = ['notice', 'seller', 'unverified'].map(function (k) {
+      return '<span class="evchip ' + EVID[k].cls + (ev.indexOf(k) >= 0 ? ' on' : '') + '">' + EVID[k].label + '</span>';
+    }).join('');
+    var v2 = V2.map(function (t) {
+      return '<div class="v2row"><span>' + esc(t) + '</span><span class="soon">v2 준비 중</span></div>';
+    }).join('');
+    var inq;
+    if (d.inquiry) {
+      inq = '<div class="dsec"><h4><span class="num">6</span> 정중한 판매자 문의 초안</h4>' +
+        '<div class="inquiry"><pre>' + esc(d.inquiry) + '</pre>' +
+        '<button class="btn-copy" type="button" data-act="copy-inquiry">문의 초안 복사</button></div></div>';
+    } else {
+      inq = '<div class="dsec"><h4><span class="num">6</span> 정중한 판매자 문의 초안</h4>' +
+        '<p class="dnote">지금은 불명확한 항목이 없어 문의 초안이 필요 없어요.</p></div>';
+    }
+    return '' +
+      '<div class="acc-body">' +
+        '<div class="dsec"><h4><span class="num">1</span> 유효 성분·함량·식약처 기능성</h4>' +
+          '<dl class="dl">' +
+            '<div><dt>함량 표기</dt><dd><span class="lvl ' + lv.cls + '">' + lv.label + '</span>' + esc(d.ingText) + '</dd></div>' +
+            '<div><dt>식약처 기능성</dt><dd>' + esc(d.funcText) + '</dd></div>' +
+          '</dl>' +
+          '<div class="lvl-legend"><span>함량 표기 3단계</span><span>·</span><span>공개 % 확인</span><span>/</span><span>전성분 위치(상·중·하)</span><span>/</span><span>함량 미공개</span></div>' +
+        '</div>' +
+        '<div class="dsec"><h4><span class="num">2</span> 제조국 · 공식 수입사 · 유통경로</h4>' +
+          '<dl class="dl">' +
+            '<div><dt>제조국</dt><dd>' + esc(d.origin) + '</dd></div>' +
+            '<div><dt>책임판매업자·수입사</dt><dd>' + esc(d.importer) + '</dd></div>' +
+            '<div><dt>유통경로</dt><dd>' + esc(d.channel) + '</dd></div>' +
+            '<div><dt>병행·제3국 신호</dt><dd>' + esc(d.signal) + '</dd></div>' +
+          '</dl>' +
+        '</div>' +
+        '<div class="dsec"><h4><span class="num">3</span> 신·구형 · 유통기한 · 단위당 실구매가</h4>' +
+          '<dl class="dl">' +
+            '<div><dt>신·구형(리뉴얼)</dt><dd>' + esc(d.renewal) + '</dd></div>' +
+            '<div><dt>유통기한</dt><dd>' + esc(d.expiry) + '</dd></div>' +
+            '<div><dt>배송비 포함 실구매가</dt><dd>' + esc(d.priceLine) + '</dd></div>' +
+            '<div><dt>100ml(g)당</dt><dd>' + esc(d.per100Text) + '</dd></div>' +
+          '</dl>' +
+        '</div>' +
+        '<div class="dsec"><h4><span class="num">4</span> 근거 수준</h4>' +
+          '<div class="evrow">' + evHtml + '</div>' +
+          '<p class="dnote">' + esc(d.evidenceNote) + '</p>' +
+        '</div>' +
+        '<div class="dsec"><h4><span class="num">5</span> v2 예정 검증 항목</h4>' +
+          '<div class="v2list">' + v2 + '</div>' +
+        '</div>' +
+        inq +
+      '</div>';
+  }
+
+  function verdictCard(o, rank) {
+    var b = BADGE[o.badge] || BADGE.insufficient;
+    var linkBlock;
+    if (o.link) {
+      linkBlock = '<button class="btn-link-view" type="button" data-act="open-link" aria-expanded="false">검증된 구매 링크 보기</button>' +
+        '<div class="linkbox" hidden>' +
+          '<p class="link-note">' + esc(o.linkNote) + '</p>' +
+          '<a class="btn-go" href="' + esc(o.link) + '" target="_blank" rel="noopener noreferrer">' + esc(o.linkLabel) + '</a>' +
+          '<p class="link-sub">' + esc(o.linkSub) + '</p>' +
+        '</div>';
+    } else {
+      linkBlock = '<button class="btn-link-view" type="button" data-act="open-link">검증된 구매 링크 보기</button>';
+    }
+    return '<article class="vcard' + (o.isDemo ? ' demo' : '') + '" data-key="' + esc(o.key) + '">' +
+      '<div class="vcard-top">' +
+        '<div class="rank-row"><span class="rank">BEST ' + rank + '</span><span class="badge ' + b.cls + '">' + b.label + '</span></div>' +
+        (o.isDemo ? '<span class="demo-tag big">데모 예시 · 가상 데이터</span>' : '') +
+        '<p class="conclusion">' + esc(o.conclusion) + '</p>' +
+        '<p class="vtitle">' + esc(o.title) + '</p>' +
+        '<p class="vmeta">' + esc(o.meta) + '</p>' +
+        '<div class="price-row"><span class="vprice">' + esc(money(o.price)) + '</span><span class="psub">' + esc(o.priceSub) + '</span></div>' +
+        '<div class="pills"><span class="pill hi">' + esc(o.per100) + '</span>' +
+          o.pills.map(function (p) { return '<span class="pill">' + esc(p) + '</span>'; }).join('') + '</div>' +
+        linkBlock +
+      '</div>' +
+      '<button class="acc-btn" type="button" data-act="toggle-acc" aria-expanded="false">검증 근거 보기 <span class="chev">▼</span></button>' +
+      '<div class="acc" inert><div class="acc-inner">' + detailHtml(o.det) + '</div></div>' +
+    '</article>';
+  }
+
+  function fromItem(it, rank) {
+    return {
+      key: it.id, badge: it.badge, isDemo: false,
+      conclusion: it.conclusion || '', title: it.name,
+      meta: it.mall + (it.seller ? ' · ' + it.seller : ''),
+      price: it.price,
+      priceSub: '배송비 포함' + (it.unitNote ? ' · ' + it.unitNote : '') + ' · ' + (it.ship || '배송비 확인 안 함'),
+      per100: it.per100 ? ('100ml당 ' + money(it.per100)) : '100ml당 —',
+      pills: ['유통기한 ' + (it.expiryShort || '확인 안 함')],
+      link: it.link, linkLabel: it.mall + ' 상품 페이지 열기 ↗',
+      linkNote: '프로토타입에서는 제휴 링크 API 연동 전이라, 실제로 확인한 상품 페이지로 연결돼요.',
+      linkSub: '확인일 ' + (it.checkedAt || UPDATED) + ' · 가격·쿠폰·재고는 바뀔 수 있어요.',
+      det: {
+        ingLevel: it.ingLevel || 'unknown', ingText: it.ingText || '성분 정보를 확인하지 않았어요.',
+        funcText: it.funcText || FUNC_DEFAULT,
+        origin: it.origin || '확인 안 함', importer: it.importer || '확인 안 함',
+        channel: it.channel || '확인 안 함', signal: it.signal || '확인 안 함',
+        renewal: it.renewal || RENEWAL_DEFAULT, expiry: it.expiry || '확인 안 함',
+        priceLine: money(it.price) + (it.priceNote ? ' · ' + it.priceNote : '') + ' · 배송비: ' + (it.ship || '확인 안 함'),
+        per100Text: it.per100 ? (money(it.per100) + ' (배송비 포함 ' + money(it.price) + ' 기준)') : '계산 정보 없음',
+        evidence: it.evidence || ['unverified'],
+        evidenceNote: it.evidenceNote || '근거를 확인하지 않았어요.',
+        inquiry: it.inquiry || ''
+      }
+    };
+  }
+
+  function fromDemo(d) {
+    return {
+      key: d.key, badge: d.badge, isDemo: true, conclusion: d.conclusion, title: d.title, meta: d.meta,
+      price: d.price, priceSub: d.priceSub, per100: d.per100, pills: d.pills,
+      link: '', linkLabel: '', linkNote: '', linkSub: '', det: d.det
+    };
+  }
+
+  function bestCards() {
+    var html = '';
+    for (var i = 0; i < BEST_IDS.length; i++) {
+      var it = itemById(BEST_IDS[i]);
+      if (!it) { continue; }
+      html += verdictCard(fromItem(it, i + 1), i + 1);
+    }
+    return html;
+  }
+
+  function moreBtn() {
+    return '<button class="more-btn" type="button" data-act="go-table">전체 비교표 13건 보기 · CSV/JSON/MD 내보내기 →</button>' +
+      '<p class="more-note">베스트는 공식 유통 확인·재고 있는 항목을 배송비 포함 100ml당 단가 순으로 골랐어요. 가격은 2026-12-18 확인값이고, 쿠폰가는 로그인 계정에 따라 다를 수 있어요.</p>';
+  }
+
+  function summaryCard() {
+    var c = { official: 0, parallel: 0, insufficient: 0, total: 0 };
+    for (var i = 0; i < INITIAL.length; i++) { c.total++; c[INITIAL[i].badge]++; }
+    return '<div class="notice-card">' +
+      '<b>' + esc(PRODUCT_TITLE) + '</b> · 2026-12-18 기준 ' + c.total + '건을 확인했어요. ' + esc(PRODUCT_NOTE) + '.' +
+      '<div class="sum-chips">' +
+        '<span class="sum-chip official">공식 유통 확인 ' + c.official + '</span>' +
+        '<span class="sum-chip parallel">병행·제3국 확인 필요 ' + c.parallel + '</span>' +
+        '<span class="sum-chip insufficient">고시 정보 부족 ' + c.insufficient + '</span>' +
+        '<span class="sum-chip">최저 개당 23,960원</span>' +
+      '</div></div>';
+  }
+
+  function renderResult() {
+    var q = state.query;
+    var html = '';
+    if (q === 'demo') {
+      html += ctxBar('데모 예시', '미백·모공 기능성 세럼');
+      html += '<div class="notice-card demo"><span class="demo-tag">데모 예시</span>' +
+        '<p>실제 식약처·쇼핑몰 조회 전 <b>UX 시안</b>입니다. 아래 제품·가격·성분·기한은 모두 가상의 예시예요.</p></div>';
+      html += '<div class="sec-head"><h2 class="sec-title">살만해요!</h2></div>' +
+        '<p class="sec-sub">베스트 3개 · 모두 데모 예시 (실제 조회 아님)</p>';
+      for (var i = 0; i < DEMO_ITEMS.length; i++) {
+        html += verdictCard(fromDemo(DEMO_ITEMS[i]), i + 1);
+      }
+    } else if (q === 'atopy') {
+      html += ctxBar('증상 검색', '건조·가려운 아토피 보습제');
+      html += '<div class="notice-card"><p><b>v1 증상 탐색</b>은 글로벌(한국·일본 약국·유럽 더마·미국 직구) 후보를 찾는 방향이에요. 지금은 이 증상에 맞는 보습제 중 <b>실제 검증을 마친 1개 제품</b>만 데이터가 있어요 — 나오스코리아(유) 공식 수입 기준 <b>바이오더마 아토덤 인텐시브 밤 500ml</b>.</p></div>';
+      html += '<div class="sec-head"><h2 class="sec-title">살만해요!</h2></div>' +
+        '<p class="sec-sub">건조·가려운 아토피 보습제 · 아토덤 인텐시브 밤 500ml · 2026-12-18 기준</p>';
+      html += bestCards();
+      html += moreBtn();
+    } else if (q === 'atoderm') {
+      html += ctxBar('제품 검색', '바이오더마 아토덤 인텐시브 밤');
+      html += summaryCard();
+      html += '<div class="sec-head"><h2 class="sec-title">살만해요!</h2></div>' +
+        '<p class="sec-sub">공식 유통 확인 · 재고 있음 · 배송비 포함 100ml당 단가 순</p>';
+      html += bestCards();
+      html += moreBtn();
+    } else if (q === 'none') {
+      html += ctxBar('검색', state.qText);
+      html += '<div class="notice-card"><p><b>"' + esc(state.qText) + '"</b>에 대한 실제 조회 데이터는 아직 없어요. 프로토타입에서는 아래 예시만 볼 수 있어요.</p></div>';
+      html += '<div class="chips" style="margin:10px 2px 0">' +
+        '<button class="chip" type="button" data-query="atopy">건조·가려운 아토피 보습제</button>' +
+        '<button class="chip" type="button" data-query="atoderm">바이오더마 아토덤 인텐시브 밤</button>' +
+        '<button class="chip demo" type="button" data-query="demo">미백·모공 기능성 세럼 <span class="demo-tag">데모</span></button>' +
+        '</div>';
+    } else {
+      html += '<div class="recent">' +
+        '<p class="recent-k">최근 검증한 제품</p>' +
+        '<p class="recent-t">바이오더마 아토덤 인텐시브 밤 500ml</p>' +
+        '<p class="recent-s">2026-12-18 기준 · 나오스코리아(유) 공식 수입 기준 · 배송비 포함</p>' +
+        '</div>';
+      html += '<div class="sec-head"><h2 class="sec-title">살만해요!</h2></div>' +
+        '<p class="sec-sub">공식 유통 확인 · 재고 있음 · 배송비 포함 100ml당 단가 순</p>';
+      html += bestCards();
+      html += moreBtn();
+    }
+    resultEl.innerHTML = html;
+    syncChips();
+  }
+
+  function setQuery(q) {
+    state.query = q;
+    renderResult();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+  }
+
+  function handleSearch(text) {
+    var t = String(text || '').replace(/^\s+|\s+$/g, '');
+    if (!t) { toast('증상이나 제품명을 입력해 보세요'); return; }
+    var low = t.toLowerCase();
+    if (low.indexOf('아토덤') >= 0 || low.indexOf('바이오더마') >= 0 || low.indexOf('atoderm') >= 0) {
+      setQuery('atoderm');
+    } else if (low.indexOf('아토피') >= 0 || low.indexOf('보습') >= 0 || low.indexOf('건조') >= 0 || low.indexOf('가려') >= 0) {
+      setQuery('atopy');
+    } else if (low.indexOf('세럼') >= 0 || low.indexOf('미백') >= 0 || low.indexOf('모공') >= 0 || low.indexOf('나이아신') >= 0) {
+      setQuery('demo');
+    } else {
+      state.qText = t;
+      setQuery('none');
+    }
+    try { qInput.blur(); } catch (e) {}
+  }
+
+  /* ── 탭 2: 전체 비교표 ── */
+  var listEl = document.getElementById('list');
+  var emptyEl = document.getElementById('empty');
+
+  function cardHtml(it) {
+    var st = BADGE[it.badge] ? it.badge : 'insufficient';
+    var b = BADGE[st];
+    var evLabel = (it.evidence || []).map(function (k) { return EVID[k] ? EVID[k].label : k; }).join(' · ') || '증빙 미확인';
+    var priceRow = money(it.price) + (it.priceNote ? ' · ' + it.priceNote : '');
+    var sbtns = ['official', 'parallel', 'insufficient'].map(function (v) {
+      var short = v === 'official' ? '공식 유통' : (v === 'parallel' ? '병행·제3국' : '고시 부족');
+      return '<button class="sbtn' + (v === st ? ' on' : '') + '" type="button" data-act="istatus" data-value="' + v + '" title="' + BADGE[v].label + '">' + short + '</button>';
+    }).join('');
+    return '' +
+      '<button class="head" type="button" data-act="itoggle" aria-expanded="false">' +
+        '<span class="mall">' + esc(it.mall + (it.seller ? ' · ' + it.seller : '')) + '</span>' +
+        '<span class="badge sm ' + b.cls + '">' + b.label + '</span>' +
+        '<span class="name">' + esc(it.name) + '</span>' +
+        '<span class="price">' + esc(money(it.price)) + '</span>' +
+        '<span class="ship">' + esc(it.ship || '') + '</span>' +
+        '<span class="unit">' + esc((it.unitNote ? it.unitNote + ' · ' : '') + (it.per100 ? '100ml당 ' + money(it.per100) : '100ml당 —')) + '</span>' +
+      '</button>' +
+      '<div class="body" hidden>' +
+        '<dl class="spec">' +
+          '<div><dt>가격</dt><dd>' + esc(priceRow) + '</dd></div>' +
+          '<div><dt>100ml당</dt><dd>' + esc(it.per100 ? money(it.per100) : '—') + '</dd></div>' +
+          '<div><dt>상품번호</dt><dd>' + esc(it.pno || '—') + '</dd></div>' +
+          '<div><dt>제조국</dt><dd>' + esc(it.origin || '확인 안 함') + '</dd></div>' +
+          '<div><dt>책임판매업자·수입사</dt><dd>' + esc(it.importer || '확인 안 함') + '</dd></div>' +
+          '<div><dt>사용기한</dt><dd>' + esc(it.expiry || '확인 안 함') + '</dd></div>' +
+          '<div><dt>근거 수준</dt><dd>' + esc(evLabel) + '</dd></div>' +
+          '<div><dt>메모·Q&amp;A</dt><dd>' + esc(it.qna || '—') + '</dd></div>' +
+        '</dl>' +
+        (it.note ? '<p class="note"><span>조사 메모</span>' + esc(it.note) + '</p>' : '') +
+        '<div class="row-status">' +
+          '<span class="row-label">상태</span>' +
+          '<div class="stat-btns">' + sbtns + '</div>' +
+        '</div>' +
+        '<label class="memo-wrap"><span class="row-label">내 메모</span>' +
+          '<textarea class="memo" rows="2" placeholder="확인한 내용·답변을 적어 두세요">' + esc(memoOf(it)) + '</textarea>' +
+        '</label>' +
+        '<div class="body-foot">' +
+          (it.link ? '<a class="open" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer">상품 페이지 열기 ↗</a>' : '<span class="open off">링크 없음</span>') +
+          (it.custom ? '<button class="del" type="button" data-act="idel">이 물품 지우기</button>' : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  function makeCard(it) {
+    var el = document.createElement('article');
+    el.className = 'item';
+    el.dataset.id = it.id;
+    el.dataset.status = BADGE[it.badge] ? it.badge : 'insufficient';
+    el.innerHTML = cardHtml(it);
+    return el;
+  }
+
+  function renderAll() {
+    listEl.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < state.items.length; i++) { frag.appendChild(makeCard(state.items[i])); }
+    listEl.appendChild(frag);
+    applyFilter(state.filter);
+    refreshCounts();
+  }
+
+  function refreshCounts() {
+    var c = { all: 0, official: 0, parallel: 0, insufficient: 0 };
+    for (var i = 0; i < state.items.length; i++) {
+      c.all++;
+      if (c[state.items[i].badge] !== undefined) { c[state.items[i].badge]++; }
+    }
+    var nodes = document.querySelectorAll('[data-count]');
+    for (i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-count');
+      nodes[i].textContent = c[key] === undefined ? 0 : c[key];
+    }
+    document.getElementById('tally').innerHTML =
+      '<div class="tally-box"><span class="tally-n">' + c.all + '</span><span class="tally-l">전체</span></div>' +
+      '<div class="tally-box official"><span class="tally-n">' + c.official + '</span><span class="tally-l">공식 유통</span></div>' +
+      '<div class="tally-box parallel"><span class="tally-n">' + c.parallel + '</span><span class="tally-l">병행·제3국</span></div>' +
+      '<div class="tally-box insufficient"><span class="tally-n">' + c.insufficient + '</span><span class="tally-l">고시 부족</span></div>';
+    document.getElementById('tabCount').textContent = c.all + '건';
+  }
+
+  function applyFilter(f) {
+    state.filter = f;
+    var chips = document.querySelectorAll('.fchip[data-filter]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('active', chips[i].getAttribute('data-filter') === f);
+      chips[i].setAttribute('aria-pressed', chips[i].getAttribute('data-filter') === f ? 'true' : 'false');
+    }
+    var cards = listEl.querySelectorAll('.item');
+    var shown = 0;
+    for (var j = 0; j < cards.length; j++) {
+      var show = f === 'all' || cards[j].dataset.status === f;
+      cards[j].hidden = !show;
+      if (show) { shown++; }
+    }
+    emptyEl.hidden = shown !== 0;
+  }
+
+  function setStatus(card, id, value) {
+    if (!BADGE[value]) { return; }
+    var item = itemById(id);
+    if (item) { item.badge = value; }
+    lsSet(KEY.status + id, value);
+    card.dataset.status = value;
+    var badge = card.querySelector('.head .badge');
+    badge.className = 'badge sm ' + BADGE[value].cls;
+    badge.textContent = BADGE[value].label;
+    var btns = card.querySelectorAll('.sbtn');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.toggle('on', btns[j].getAttribute('data-value') === value);
+    }
+    refreshCounts();
+    if (state.filter !== 'all' && state.filter !== value) { applyFilter(state.filter); }
+    toast('상태를 "' + BADGE[value].label + '"(으)로 바꿨어요');
+  }
+
+  function removeItem(id, card) {
+    var ids = (lsGet(KEY.ids) || '').split(',');
+    var next = [];
+    for (var i = 0; i < ids.length; i++) {
+      var v = ids[i].replace(/^\s+|\s+$/g, '');
+      if (v && v !== id) { next.push(v); }
+    }
+    lsSet(KEY.ids, next.join(','));
+    try { window.localStorage.removeItem(KEY.item + id); } catch (e) {}
+    try { window.localStorage.removeItem(KEY.status + id); } catch (e) {}
+    try { window.localStorage.removeItem(KEY.memo + id); } catch (e) {}
+    var kept = [];
+    for (var j = 0; j < state.items.length; j++) {
+      if (state.items[j].id !== id) { kept.push(state.items[j]); }
+    }
+    state.items = kept;
+    if (card && card.parentNode) { card.parentNode.removeChild(card); }
+    refreshCounts();
+    applyFilter(state.filter);
+    toast('물품을 지웠어요');
+  }
+
+  /* ── 내보내기 ── */
+  function visibleItems() {
+    return state.items.filter(function (it) {
+      return state.filter === 'all' || it.badge === state.filter;
+    });
+  }
+  function fileName(ext) {
+    var tag = state.filter === 'all' ? 'all' : state.filter;
+    return '살만해-' + tag + '-' + UPDATED + '.' + ext;
+  }
+  function csvCell(v) {
+    var s = v === null || v === undefined ? '' : String(v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function buildCsv(items) {
+    var header = ['쇼핑몰', '판매자', '상품명', '상품번호', '총액(배송비 포함)', '가격 메모', '배송비', '개당·구성', '100ml당 단가', '제조국', '책임판매업자·수입사', '상태', '사용기한', '근거 수준', 'Q&A', '조사 메모', '내 메모', '링크', '확인일'];
+    var rows = [header.map(csvCell).join(',')];
+    items.forEach(function (it) {
+      var ev = (it.evidence || []).map(function (k) { return EVID[k] ? EVID[k].label : k; }).join(' · ');
+      rows.push([
+        it.mall, it.seller || '', it.name, it.pno || '', it.price, it.priceNote || '', it.ship || '',
+        it.unitNote || '', it.per100 || '', it.origin || '', it.importer || '',
+        BADGE[it.badge] ? BADGE[it.badge].label : '', it.expiry || '', ev || '증빙 미확인',
+        it.qna || '', it.note || '', memoOf(it), it.link || '', it.checkedAt || UPDATED
+      ].map(csvCell).join(','));
+    });
+    return '\uFEFF' + rows.join('\r\n') + '\r\n';
+  }
+  function exportItem(it) {
+    var ev = (it.evidence || []).map(function (k) { return EVID[k] ? EVID[k].label : k; });
+    return {
+      id: it.id, mall: it.mall, seller: it.seller || '', name: it.name, productNo: it.pno || '',
+      totalPrice: it.price, priceNote: it.priceNote || '', shipping: it.ship || '',
+      unitNote: it.unitNote || '', pricePer100ml: it.per100 || null,
+      origin: it.origin || '', importer: it.importer || '',
+      status: it.badge, statusLabel: BADGE[it.badge] ? BADGE[it.badge].label : '',
+      evidence: ev, evidenceNote: it.evidenceNote || '',
+      expiry: it.expiry || '', qna: it.qna || '', researchNote: it.note || '', userMemo: memoOf(it),
+      link: it.link || '', custom: !!it.custom, checkedAt: it.checkedAt || UPDATED
+    };
+  }
+  function buildJson(items) {
+    return JSON.stringify({
+      product: PRODUCT_TITLE,
+      basis: PRODUCT_NOTE,
+      checkedAt: UPDATED,
+      exportedAt: new Date().toISOString(),
+      filter: state.filter,
+      count: items.length,
+      fields: {
+        status: { official: '공식 유통 확인', parallel: '병행·제3국 확인 필요', insufficient: '고시 정보 부족' },
+        evidence: { notice: '고시 확인', seller: '판매자 진술', unverified: '증빙 미확인' },
+        contentLevel: { 'public': '공개 % 확인', order: '전성분 위치(상·중·하)', unknown: '함량 미공개' },
+        totalPrice: 'KRW, 배송비 포함',
+        pricePer100ml: 'KRW, 100ml당 (배송비 포함 총액 기준)'
+      },
+      items: items.map(exportItem)
+    }, null, 2);
+  }
+  function mdCell(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+  }
+  function buildMd(items) {
+    var lines = [];
+    lines.push('### 살만해? · ' + PRODUCT_TITLE);
+    lines.push('');
+    lines.push('- 기준: ' + PRODUCT_NOTE);
+    lines.push('- 확인일: ' + UPDATED + ' · ' + items.length + '개 항목 (' + (state.filter === 'all' ? '전체' : (BADGE[state.filter] ? BADGE[state.filter].label : state.filter)) + ')');
+    lines.push('');
+    lines.push('| 쇼핑몰 | 상품 | 상품번호 | 가격(배송비 포함) | 100ml당 | 상태 | 제조국 | 책임판매업자·수입사 | 사용기한 | 근거 수준 | 메모·Q&A |');
+    lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+    items.forEach(function (it) {
+      var mall = it.mall + (it.seller ? ' · ' + it.seller : '');
+      var price = money(it.price) + (it.unitNote ? ' (' + it.unitNote + ')' : '');
+      var ev = (it.evidence || []).map(function (k) { return EVID[k] ? EVID[k].label : k; }).join(' · ');
+      var memoBits = [it.qna, it.note, memoOf(it)].filter(function (v) { return v && v !== '—'; });
+      lines.push('| ' + [
+        mall, it.name, it.pno || '—', price, it.per100 ? money(it.per100) : '—',
+        BADGE[it.badge] ? BADGE[it.badge].label : '', it.origin || '', it.importer || '',
+        it.expiry || '', ev || '증빙 미확인', memoBits.join(' / ')
+      ].map(mdCell).join(' | ') + ' |');
+    });
+    return lines.join('\n');
+  }
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        if (a.parentNode) { a.parentNode.removeChild(a); }
+      }, 1500);
+      toast('내려받기 시작 · ' + name);
+    } catch (e) {
+      toast('내려받지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+    }
+  }
+  function doExport(kind) {
+    var items = visibleItems();
+    if (!items.length) { toast('지금 필터에는 내보낼 항목이 없어요'); return; }
+    if (kind === 'csv') { download(fileName('csv'), buildCsv(items), 'text/csv;charset=utf-8'); return; }
+    if (kind === 'json') { download(fileName('json'), buildJson(items), 'application/json;charset=utf-8'); return; }
+    if (kind === 'md') { openMd(buildMd(items), items.length); }
+  }
+
+  /* ── 시트: 마크다운 · 추가 · 복사 ── */
+  var mdSheet = document.getElementById('mdSheet');
+  var mdTextEl = document.getElementById('mdText');
+  var mdLast = '';
+  function openMd(text, n) {
+    mdLast = text; mdTextEl.textContent = text; mdSheet.hidden = false; mdTextEl.scrollTop = 0;
+    toast('마크다운 표 · ' + n + '개 항목');
+  }
+  function closeMd() { mdSheet.hidden = true; }
+  function selectMd() {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(mdTextEl);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      toast('전체 선택했어요 · 길게 눌러 복사하세요');
+    } catch (e) { toast('표를 길게 눌러 선택해 주세요'); }
+  }
+
+  var copySheet = document.getElementById('copySheet');
+  var copyArea = document.getElementById('copyArea');
+  function openCopySheet(text) {
+    copyArea.value = text;
+    copySheet.hidden = false;
+  }
+  function closeCopy() { copySheet.hidden = true; }
+  function selectCopy() {
+    try { copyArea.focus(); copyArea.select(); copyArea.setSelectionRange(0, copyArea.value.length); toast('전체 선택했어요 · 길게 눌러 복사하세요'); }
+    catch (e) { toast('글상자를 길게 눌러 선택해 주세요'); }
+  }
+  function copyText(text) {
+    var done = function () { toast('문의 초안을 복사했어요'); };
+    var fail = function () { openCopySheet(text); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fail);
+      } else { fail(); }
+    } catch (e) { fail(); }
+  }
+
+  var sheetEl = document.getElementById('addSheet');
+  var formEl = document.getElementById('addForm');
+  function openAdd() {
+    sheetEl.hidden = false;
+    setTimeout(function () {
+      var first = formEl.querySelector('input[name="mall"]');
+      if (first) { try { first.focus(); } catch (e) {} }
+    }, 60);
+  }
+  function closeAdd() { sheetEl.hidden = true; }
+  sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) { closeAdd(); } });
+  mdSheet.addEventListener('click', function (e) { if (e.target === mdSheet) { closeMd(); } });
+  copySheet.addEventListener('click', function (e) { if (e.target === copySheet) { closeCopy(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!sheetEl.hidden) { closeAdd(); }
+      if (!mdSheet.hidden) { closeMd(); }
+      if (!copySheet.hidden) { closeCopy(); }
+    }
+  });
+
+  formEl.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = new FormData(formEl);
+    var trim = function (v) { return String(v || '').replace(/^\s+|\s+$/g, ''); };
+    var mall = trim(f.get('mall'));
+    var name = trim(f.get('name'));
+    if (!mall || !name) { toast('쇼핑몰과 상품명은 꼭 적어 주세요'); return; }
+    var priceRaw = String(f.get('price') || '').replace(/[^0-9]/g, '');
+    var id = 'u' + Date.now().toString(36);
+    var st = BADGE[f.get('status')] ? f.get('status') : 'insufficient';
+    var it = {
+      id: id, mall: mall, seller: '', name: name, pno: trim(f.get('pno')),
+      price: priceRaw ? Number(priceRaw) : null, priceNote: '', ship: trim(f.get('ship')) || '확인 안 함',
+      unitNote: '', per100: null,
+      origin: trim(f.get('origin')) || '확인 안 함', importer: trim(f.get('importer')) || '확인 안 함',
+      expiry: trim(f.get('expiry')) || '확인 안 함', expiryShort: trim(f.get('expiry')) || '확인 안 함',
+      badge: st, channel: '직접 추가한 항목', signal: '확인 안 함',
+      ingLevel: 'unknown', ingText: '직접 추가한 항목이라 성분 정보가 없어요.',
+      funcText: '확인 안 함', renewal: '확인 안 함',
+      evidence: ['unverified'], evidenceNote: '직접 추가한 항목 — 근거를 확인하지 않았어요.',
+      conclusion: '', qna: '—', note: trim(f.get('note')), inquiry: '',
+      link: trim(f.get('link')), checkedAt: UPDATED, custom: true
+    };
+    lsSet(KEY.item + id, JSON.stringify(it));
+    var ids = (lsGet(KEY.ids) || '').split(',');
+    var next = [];
+    for (var i = 0; i < ids.length; i++) {
+      var v = ids[i].replace(/^\s+|\s+$/g, '');
+      if (v) { next.push(v); }
+    }
+    next.push(id);
+    lsSet(KEY.ids, next.join(','));
+    state.items.push(it);
+    listEl.appendChild(makeCard(it));
+    applyFilter('all');
+    refreshCounts();
+    formEl.reset();
+    closeAdd();
+    toast('수첩에 한 줄 추가했어요');
+  });
+
+  /* ── 탭 전환 ── */
+  function setTab(tab) {
+    state.tab = tab === 'table' ? 'table' : 'home';
+    document.getElementById('viewHome').hidden = state.tab !== 'home';
+    document.getElementById('viewTable').hidden = state.tab !== 'table';
+    var tabs = document.querySelectorAll('.tab[data-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === state.tab;
+      if (on) { tabs[i].setAttribute('aria-current', 'page'); } else { tabs[i].removeAttribute('aria-current'); }
+    }
+    ssSet('pc.tab', state.tab);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  /* ── 클릭 위임 ── */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) { return; }
+
+    var qbtn = t.closest('[data-query]');
+    if (qbtn) {
+      var q = qbtn.getAttribute('data-query');
+      if (state.tab !== 'home') { setTab('home'); }
+      if (q === 'atopy') { qInput.value = '건조·가려운 아토피 보습제'; }
+      else if (q === 'atoderm') { qInput.value = '바이오더마 아토덤 인텐시브 밤'; }
+      else if (q === 'demo') { qInput.value = ''; }
+      setQuery(q);
+      return;
+    }
+
+    var tabBtn = t.closest('.tab[data-tab]');
+    if (tabBtn) { setTab(tabBtn.getAttribute('data-tab')); return; }
+
+    var fchip = t.closest('.fchip[data-filter]');
+    if (fchip) { applyFilter(fchip.getAttribute('data-filter')); return; }
+
+    var btn = t.closest('[data-act], [data-export]');
+    if (!btn) { return; }
+    var act = btn.getAttribute('data-act');
+
+    if (act === 'clear-query') { qInput.value = ''; setQuery('home'); return; }
+    if (act === 'go-table') { setTab('table'); return; }
+    if (act === 'open-link') {
+      var vcard = btn.closest('.vcard');
+      var box = vcard ? vcard.querySelector('.linkbox') : null;
+      if (!box) { toast('데모 예시예요 · 프로토타입에서는 제휴 링크 API 연동 전입니다'); return; }
+      var willOpen = box.hidden;
+      box.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      btn.textContent = willOpen ? '검증된 구매 링크 숨기기' : '검증된 구매 링크 보기';
+      if (willOpen) { toast('데모에서는 제휴 링크 API 연동 전입니다 · 확인된 상품 페이지로 연결돼요'); }
+      return;
+    }
+    if (act === 'toggle-acc') {
+      var card = btn.closest('.vcard');
+      var acc = card.querySelector('.acc');
+      var open = !acc.classList.contains('is-open');
+      acc.classList.toggle('is-open', open);
+      if (open) { acc.removeAttribute('inert'); } else { acc.setAttribute('inert', ''); }
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
+    if (act === 'copy-inquiry') {
+      var pre = btn.closest('.inquiry').querySelector('pre');
+      if (pre) { copyText(pre.textContent); }
+      return;
+    }
+
+    if (act === 'open-add') { openAdd(); return; }
+    if (act === 'close-add') { closeAdd(); return; }
+    if (act === 'close-md') { closeMd(); return; }
+    if (act === 'select-md') { selectMd(); return; }
+    if (act === 'download-md') { if (mdLast) { download(fileName('md'), mdLast, 'text/markdown;charset=utf-8'); } return; }
+    if (act === 'close-copy') { closeCopy(); return; }
+    if (act === 'select-copy') { selectCopy(); return; }
+
+    var kind = btn.getAttribute('data-export');
+    if (kind) { doExport(kind); return; }
+
+    if (act === 'itoggle' || act === 'istatus' || act === 'idel') {
+      var item = btn.closest('.item');
+      if (!item) { return; }
+      var id = item.dataset.id;
+      if (act === 'itoggle') {
+        var body = item.querySelector('.body');
+        var willOpen = body.hidden;
+        body.hidden = !willOpen;
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        return;
+      }
+      if (act === 'istatus') { setStatus(item, id, btn.getAttribute('data-value')); return; }
+      if (act === 'idel') {
+        if (!btn.classList.contains('armed')) {
+          btn.classList.add('armed');
+          btn.textContent = '한 번 더 누르면 지워요';
+          setTimeout(function () {
+            if (btn.isConnected) { btn.classList.remove('armed'); btn.textContent = '이 물품 지우기'; }
+          }, 4000);
+          return;
+        }
+        removeItem(id, item);
+        return;
+      }
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('memo')) {
+      var item = t.closest('.item');
+      if (!item) { return; }
+      lsSet(KEY.memo + item.dataset.id, t.value);
+    }
+  });
+
+  document.getElementById('searchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    handleSearch(qInput.value);
+  });
+
+  /* ── 시작 ── */
+  state.items = buildItems();
+  renderAll();
+  renderResult();
+  setTab(ssGet('pc.tab') === 'table' ? 'table' : 'home');
+})();
+</script>
+</body>
+</html>

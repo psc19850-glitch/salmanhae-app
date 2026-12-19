@@ -1,0 +1,27 @@
+{
+  "name": "살만해? — 구매 전 상품 검증",
+  "short_name": "살만해?",
+  "description": "사기 전에 확인하는 상품 검증 도우미. 성분·함량, 원산지·유통경로, 배송비 포함 단위당 실구매가를 확인하고 검증된 구매 링크로 연결합니다. (한국 기준 v1 · 글로벌 제품)",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
