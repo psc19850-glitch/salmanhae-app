@@ -1,0 +1,12 @@
+{
+  "name": "salmanhae-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "살만해? 조사 에이전트의 판정 규칙 코드 (외부 라이브러리 없음)",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node scripts/demo-judge.js"
+  }
+}
