@@ -1554,5 +1554,12 @@ textarea.memo{
   setTab(ssGet('pc.tab') === 'table' ? 'table' : 'home');
 })();
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
