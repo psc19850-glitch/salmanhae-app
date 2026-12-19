@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "살만해? 금고 지기 채우기",
+  "version": "1.0.0",
+  "description": "등록된 휴대폰 지문으로 승인된 Bitwarden 값을 지금 탭의 입력칸에 채웁니다.",
+  "permissions": ["nativeMessaging", "scripting", "tabs"],
+  "host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "background.js", "type": "module" }
+}
