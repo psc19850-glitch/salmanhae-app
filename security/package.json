@@ -1,0 +1,21 @@
+{
+  "name": "salmanhae-security",
+  "version": "1.0.0",
+  "description": "살만해? 보안: 등록된 휴대폰 지문 승인으로 Bitwarden 값을 채우는 금고 지기",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@simplewebauthn/server": "^14.2.1",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}
